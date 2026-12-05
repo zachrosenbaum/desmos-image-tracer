@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Image to Bézier</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <main id="app">
+      <header>
+        <h1>Image to Bézier</h1>
+        <p>Trace an image and export its outline as Desmos equations.</p>
+      </header>
+      <div class="workspace">
+        <section class="panel settings" aria-labelledby="settings-heading">
+          <h2 id="settings-heading">Trace settings</h2>
+          <label for="image">Image file</label>
+          <input id="image" type="file" accept="image/*">
+          <label class="checkbox"><input id="color-mode" type="checkbox"> Trace in color</label>
+          <label class="checkbox"><input id="show-image" type="checkbox" checked> Show source image</label>
+          <details class="more-settings">
+            <summary>More settings</summary>
+            <div class="settings">
+              <div id="brightness-settings">
+                <label for="threshold">Brightness threshold <output id="threshold-value" for="threshold">150</output></label>
+                <input id="threshold" type="range" min="16" max="239" value="150">
+              </div>
+              <label for="detail">Simplification <output id="detail-value" for="detail">1.5 px</output></label>
+              <input id="detail" type="range" min="0.5" max="8" step="0.5" value="1.5">
+              <label for="budget">Maximum curves <span class="hint">(0 = unlimited)</span></label>
+              <input id="budget" type="number" min="0" step="1" value="0">
+              <label id="light-area-setting" class="checkbox"><input id="invert" type="checkbox"> Trace light areas</label>
+              <div id="palette-settings" hidden>
+                <label for="palette-size">Maximum colors <output id="palette-value" for="palette-size">6</output></label>
+                <input id="palette-size" type="range" min="2" max="12" value="6">
+                <p class="hint">Color mode removes near-white background connected to the image edges.</p>
+                <fieldset id="cleanup" hidden>
+                  <legend>Color cleanup</legend>
+                  <label for="cleanup-color">Color <span id="cleanup-swatch" aria-hidden="true"></span></label>
+                  <select id="cleanup-color"></select>
+                  <label for="merge-target">Merge into</label>
+                  <select id="merge-target"></select>
+                  <div class="tool-actions">
+                    <button id="merge-color" type="button">Merge</button>
+                    <button id="remove-color" type="button">Remove</button>
+                    <button id="reset-colors" type="button">Reset palette</button>
+                  </div>
+                  <p class="hint">Changing the crop or maximum colors resets palette edits.</p>
+                </fieldset>
+              </div>
+              <fieldset id="crop" disabled>
+                <legend>Crop image</legend>
+                <p class="hint">Trim a percentage from each edge of the original image.</p>
+                <div class="crop-inputs">
+                  <label>Left <input id="crop-left" type="number" min="0" max="99" value="0"></label>
+                  <label>Right <input id="crop-right" type="number" min="0" max="99" value="0"></label>
+                  <label>Top <input id="crop-top" type="number" min="0" max="99" value="0"></label>
+                  <label>Bottom <input id="crop-bottom" type="number" min="0" max="99" value="0"></label>
+                </div>
+                <div class="tool-actions">
+                  <button id="apply-crop" type="button">Apply crop</button>
+                  <button id="reset-crop" type="button">Reset crop</button>
+                </div>
+                <p id="crop-status" class="hint" role="status"></p>
+              </fieldset>
+            </div>
+          </details>
+          <p class="hint">For best results, use a high-contrast image with a plain or transparent background.</p>
+        </section>
+        <section class="panel preview" aria-labelledby="preview-heading">
+          <div class="section-heading">
+            <h2 id="preview-heading">Outline preview</h2>
+            <p id="status" role="status">Choose an image to get started.</p>
+          </div>
+          <div class="preview-area">
+            <canvas id="preview" hidden role="img" aria-label="Traced Bézier outline"></canvas>
+          </div>
+        </section>
+      </div>
+      <section class="panel export" aria-labelledby="export-heading">
+        <div class="section-heading">
+          <h2 id="export-heading">Desmos LaTeX</h2>
+          <a href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open Desmos ↗</a>
+        </div>
+        <p class="hint">Paste each equation into its own expression in Desmos. Each curve uses the default parameter range of 0 to 1.</p>
+        <p class="hint">Copy all equations puts the entire outline on one Desmos line. To add the background, use Copy background, then place the polygon above the curves, assign it the <code>c_bg</code> color, and set fill opacity to 100%.</p>
+        <div id="color-export" hidden>
+          <div class="export-controls">
+            <label for="export-color">Filter curves</label>
+            <select id="export-color"><option value="">All colors</option></select>
+            <button id="copy-color" type="button" disabled>Copy color as one expression</button>
+            <button id="copy-colors" type="button" disabled>Copy all colors</button>
+            <code id="color-definition"></code>
+          </div>
+          <p class="hint">After the background, each RGB definition is followed by its curve expression. Assign the matching color in each curve’s style menu.</p>
+        </div>
+        <div class="export-controls">
+          <label for="curve-number">Curve</label>
+          <input id="curve-number" type="number" min="1" value="1" disabled>
+          <button id="copy-curve" type="button" disabled>Copy curve</button>
+          <button id="copy-all" type="button" disabled>Copy all equations</button>
+          <button id="copy-background" type="button" disabled>Copy background</button>
+          <button id="download" type="button" disabled>Download all</button>
+          <span id="copy-status" role="status"></span>
+        </div>
+        <textarea id="latex" readonly rows="4" aria-label="LaTeX for the selected curve" placeholder="The selected equation will appear here."></textarea>
+      </section>
+    </main>
+  </body>
+</html>
