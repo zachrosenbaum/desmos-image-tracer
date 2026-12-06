@@ -4,8 +4,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Image to Bézier</title>
-    <link rel="stylesheet" href="./styles.css">
-    <script src="./app.js?v=settings-finder-1" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=export-defaults-1">
+    <script src="./vendor/earcut-3.0.2.min.js" defer></script>
+    <script src="./js/tracing.js?v=trace-tools-1" defer></script>
+    <script src="./js/exports.js?v=automatic-math-1" defer></script>
+    <script src="./js/settings.js?v=preview-workspace-1" defer></script>
+    <script src="./js/mp4.js?v=contour-fill-1" defer></script>
+    <script src="./js/prep.js?v=editor-ui-1" defer></script>
+    <script src="./js/projects.js?v=remove-source-1" defer></script>
+    <script src="./js/trace-worker.js?v=trace-tools-1" defer></script>
+    <script src="./js/source.js?v=polish-3" defer></script>
+    <script src="./js/photos.js?v=polish-1" defer></script>
+    <script src="./js/video-timeline.js?v=polish-1" defer></script>
+    <script src="./js/video.js?v=polish-2" defer></script>
+    <script src="./js/diagnostics.js?v=photo-layout-1" defer></script>
+    <script src="./js/preview.js?v=polish-3" defer></script>
+    <script src="./app.js?v=cleanup-1" defer></script>
   </head>
   <body>
     <main id="app">
@@ -14,11 +28,24 @@
           <h1 id="view-title">Image to Bézier</h1>
           <p id="view-subtitle">Trace an image and export its outline as Desmos equations.</p>
         </div>
-        <a class="header-link" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open Desmos ↗</a>
+        <div class="header-actions">
+          <label class="theme-control">Theme <select id="theme-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          <label class="mode-switch">
+            <input id="simple-mode-switch" type="checkbox" role="switch">
+            Simple mode
+          </label>
+          <a class="header-link" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open Desmos ↗</a>
+        </div>
       </header>
       <div class="view-tabs" role="tablist" aria-label="Image and video tools">
-        <button id="photo-tab" type="button" role="tab" aria-selected="true" aria-controls="photo-panel">Photos</button>
-        <button id="video-tab" type="button" role="tab" aria-selected="false" aria-controls="video-panel" tabindex="-1">Video</button>
+        <div class="tab-group" role="presentation">
+          <button id="photo-tab" type="button" role="tab" aria-selected="true" aria-controls="photo-panel"><span class="tab-icon photo-icon" aria-hidden="true"></span>Photos</button>
+          <button id="video-tab" type="button" role="tab" aria-selected="false" aria-controls="video-panel" tabindex="-1"><span class="tab-icon video-icon" aria-hidden="true"></span>Video</button>
+        </div>
+        <div class="tab-group prep-tabs" role="presentation">
+          <button data-prep-tab id="prep-photo-tab" type="button" role="tab" aria-selected="false" aria-controls="prep-photo-panel" tabindex="-1">Prep photos</button>
+          <button data-prep-tab id="prep-video-tab" type="button" role="tab" aria-selected="false" aria-controls="prep-video-panel" tabindex="-1">Prep videos</button>
+        </div>
       </div>
       <div id="photo-panel" role="tabpanel" aria-labelledby="photo-tab">
         <div class="workspace">
@@ -35,17 +62,53 @@
               <label class="settings-search"><span>Find a setting</span><input type="search" data-find-setting placeholder="e.g. crop or brush" autocomplete="off"></label>
               <p data-setting-feedback class="status" role="status"></p>
               <ul data-setting-results class="setting-results" aria-label="Photo settings matches" hidden></ul>
+              <details class="settings-guide">
+                <summary><span class="help-icon" aria-hidden="true">?</span> Photo settings help</summary>
+                <dl>
+                  <dt>Source image</dt>
+                  <dd>Start with a sharp image of the subject. PNG works well for line art or transparency. Crop out busy margins first.</dd>
+                  <dt>Trace in color and maximum colors</dt>
+                  <dd>Leave color off for ink outlines or silhouettes. Enable it for colored artwork and start with the default of 10 colors. Try 3–4 for logos or 6 for a simpler palette.</dd>
+                  <dt>Color cleanup</dt>
+                  <dd>Select a swatch to remove it or merge it into a similar shade. Start by merging nearly identical colors. Reset palette restores the original swatches.</dd>
+                  <dt>Brightness threshold and light areas</dt>
+                  <dd>Start at 150 for dark lines. Raise it toward 175 to pick up faint dark detail, or lower it toward 110 if shadows and specks get traced. Turn on Trace light areas for a bright subject on a dark background. In light mode, raising the threshold keeps only brighter pixels.</dd>
+                  <dt>Simplification</dt>
+                  <dd>Start at 1.5 px. Try 0.5–1 px for fine detail or 2.5–4 px for smoother outlines and fewer curves.</dd>
+                  <dt>Maximum curves</dt>
+                  <dd>Use 0 for unlimited. Try 100–200 for a smaller Desmos export. A tight budget can omit smaller contours.</dd>
+                  <dt>Crop image</dt>
+                  <dd>Each value trims that percentage from one edge. Start at 0 on every edge, or try 5% on an edge with an unwanted border. Use Apply crop to retrace.</dd>
+                  <dt>Before / after and source overlay</dt>
+                  <dd>Drag the Before / after divider to compare the original and the trace. Turn the source overlay off to inspect the trace on its own.</dd>
+                </dl>
+              </details>
             </div>
-            <div id="photo-source-field" class="upload-field" data-setting-group="Source">
+            <details class="sidebar-section" open>
+              <summary>Source</summary>
+              <div id="photo-source-field" class="upload-field" data-setting-group="Source">
               <label for="image">Source image</label>
               <input id="image" type="file" accept="image/*">
-            </div>
-            <div id="photo-tracing" class="settings setting-group" data-setting-group="Tracing">
-              <h3>Tracing</h3>
+              <div class="tool-actions"><button id="remove-photo-source" type="button" disabled>Remove photo</button></div>
+              <p id="photo-prep-note" class="hint" hidden>Tracing with adjustments from Prep photos.</p>
+              <div data-project-controls class="project-controls">
+                <div class="tool-actions">
+                  <button type="button" data-save-project disabled>Save project</button>
+                  <button type="button" data-open-project>Open project</button>
+                  <button type="button" data-cancel-project hidden>Cancel reopen</button>
+                </div>
+                <input type="file" accept=".json,application/json" hidden>
+                <p class="status" data-project-status role="status"></p>
+              </div>
+              </div>
+            </details>
+            <details id="photo-tracing" class="sidebar-section" data-setting-group="Tracing" open>
+              <summary>Tracing</summary>
+              <div class="settings sidebar-section-content">
               <label class="checkbox"><input id="color-mode" type="checkbox"> Trace in color</label>
-            </div>
-            <details class="more-settings" data-setting-group="Tracing">
-              <summary>More tracing settings</summary>
+              <label class="checkbox" id="photo-fill-control" hidden><input id="photo-fill-regions" type="checkbox"> Fill color regions</label>
+              <details class="more-settings" data-setting-group="Tracing">
+                <summary>More tracing settings</summary>
               <div class="settings">
                 <div id="brightness-settings">
                   <label for="threshold">Brightness threshold <output id="threshold-value" for="threshold">150</output></label>
@@ -57,8 +120,8 @@
                 <input id="budget" type="number" min="0" step="1" value="0">
                 <label id="light-area-setting" class="checkbox"><input id="invert" type="checkbox"> Trace light areas</label>
                 <div id="palette-settings" hidden>
-                  <label for="palette-size">Maximum colors <output id="palette-value" for="palette-size">6</output></label>
-                  <input id="palette-size" type="range" min="2" max="12" value="6">
+                  <label for="palette-size">Maximum colors <output id="palette-value" for="palette-size">10</output></label>
+                  <input id="palette-size" type="range" min="2" max="12" value="10">
                   <p class="hint">Color mode removes near-white background connected to the image edges.</p>
                   <fieldset id="cleanup" hidden>
                     <legend>Color cleanup</legend>
@@ -75,11 +138,14 @@
                   </fieldset>
                 </div>
               </div>
+              </details>
+              </div>
             </details>
-            <section id="photo-cleanup" class="settings setting-group" data-setting-group="Cleanup" aria-labelledby="photo-cleanup-heading">
-              <h3 id="photo-cleanup-heading">Cleanup</h3>
+            <details id="photo-cleanup" class="sidebar-section" data-setting-group="Cleanup">
+              <summary>Cleanup</summary>
+              <div class="settings sidebar-section-content">
               <div id="photo-background-controls" data-setting-group="Background removal"></div>
-              <button type="button" data-jump="photo-editor">Open manual background tool</button>
+              <button type="button" data-jump="photo-editor" data-full-mode>Open manual background tool</button>
               <details class="more-settings">
                 <summary>Crop image</summary>
                 <fieldset id="crop" disabled>
@@ -99,27 +165,7 @@
                 </fieldset>
               </details>
               <details id="photo-hyper" class="more-settings" data-setting-group="Hyperadvanced"></details>
-            </section>
-            <details class="settings-guide">
-              <summary>Photo settings guide</summary>
-              <dl>
-                <dt>Source image</dt>
-                <dd>Start with a sharp image of the subject. PNG works well for line art or transparency. Crop out busy margins first.</dd>
-                <dt>Trace in color and maximum colors</dt>
-                <dd>Leave color off for ink outlines or silhouettes. Enable it for colored artwork and start with 6 colors. Try 3–4 for logos or 8–10 for illustrations with distinct shades.</dd>
-                <dt>Color cleanup</dt>
-                <dd>Select a swatch to remove it or merge it into a similar shade. Start by merging nearly identical colors. Reset palette restores the original swatches.</dd>
-                <dt>Brightness threshold and light areas</dt>
-                <dd>Start at 150 for dark lines. Raise it toward 175 to pick up faint dark detail, or lower it toward 110 if shadows and specks get traced. Turn on Trace light areas for a bright subject on a dark background. In light mode, raising the threshold keeps only brighter pixels.</dd>
-                <dt>Simplification</dt>
-                <dd>Start at 1.5 px. Try 0.5–1 px for fine detail or 2.5–4 px for smoother outlines and fewer curves.</dd>
-                <dt>Maximum curves</dt>
-                <dd>Use 0 for unlimited. Try 100–200 for a smaller Desmos export. A tight budget can omit smaller contours.</dd>
-                <dt>Crop image</dt>
-                <dd>Each value trims that percentage from one edge. Start at 0 on every edge, or try 5% on an edge with an unwanted border. Use Apply crop to retrace.</dd>
-                <dt>Side by side and source overlay</dt>
-                <dd>Use Side by side to check what was missed. Turn the overlay off to see the exported lines clearly.</dd>
-              </dl>
+              </div>
             </details>
           </section>
           <div class="stage" role="region" aria-label="Photo preview and export" tabindex="0">
@@ -128,50 +174,70 @@
                 <h2 id="preview-heading">Outline preview</h2>
                 <p id="status" class="status" role="status">Choose an image to get started.</p>
               </div>
-              <div class="preview-options">
-                <label class="checkbox"><input id="photo-compare" type="checkbox"> Side by side</label>
-                <label class="checkbox"><input id="show-image" type="checkbox" checked> Show source overlay</label>
+              <div class="preview-example-slot" data-example-for="preview" data-file-input="image"></div>
+              <div class="preview-toolbar" data-preview-for="preview" data-compare-input="photo-compare" hidden>
+                <div class="preview-options">
+                  <label class="checkbox"><input id="photo-compare" type="checkbox"> Before / after</label>
+                  <label class="checkbox"><input id="show-image" type="checkbox" checked> Source overlay</label>
+                </div>
               </div>
-              <div class="preview-area">
-                <canvas id="photo-source" role="img" aria-label="Original cropped photo" hidden></canvas>
-                <canvas id="preview" hidden role="img" aria-label="Traced Bézier outline"></canvas>
+              <div class="preview-viewport" role="region" aria-label="Photo canvas" tabindex="0" hidden>
+                <div class="preview-area media-preview">
+                  <canvas id="photo-source" role="img" aria-label="Original cropped photo" hidden></canvas>
+                  <canvas id="preview" hidden role="img" aria-label="Traced Bézier outline"></canvas>
+                </div>
               </div>
-              <details id="photo-editor" class="export-details" data-setting-group="Manual background tool">
+              <details id="photo-editor" class="export-details" data-preview-adjacent data-setting-group="Manual background tool">
                 <summary>Manual background tool</summary>
                 <fieldset id="photo-brush-controls" disabled>
                   <legend>Brush</legend>
                   <div class="tool-actions">
-                    <label>Mode <select id="photo-brush-mode"><option value="erase">Erase</option><option value="restore">Restore</option></select></label>
-                    <label>Size <input id="photo-brush-size" type="range" min="2" max="80" value="28" aria-describedby="photo-brush-value"> <output id="photo-brush-value" for="photo-brush-size">28 px</output></label>
-                    <button id="undo-photo-brush" type="button" disabled>Undo stroke</button>
+                    <label>Mode <select id="photo-brush-mode">
+                      <option value="erase">Erase</option><option value="restore">Restore</option>
+                      <option value="simplify-region">Simplify region</option><option value="remove-region">Remove curves in region</option>
+                    </select></label>
+                    <label id="photo-brush-size-setting">Size <input id="photo-brush-size" type="range" min="2" max="80" value="28" aria-describedby="photo-brush-value"> <output id="photo-brush-value" for="photo-brush-size">28 px</output></label>
+                    <label id="photo-region-detail-setting" hidden>Region simplification (px) <input id="photo-region-detail" type="number" min="1" max="20" value="5"></label>
+                    <button id="undo-photo-brush" type="button" disabled>Undo edit</button>
                     <button id="reset-photo-brush" type="button" disabled>Clear brush edits</button>
+                    <button id="clear-photo-regions" type="button" disabled>Clear regions</button>
                   </div>
                 </fieldset>
-                <p class="hint">Drag over the background to erase it. Use Restore to bring back areas erased by the brush.</p>
+                <p class="hint">Drag to erase or restore pixels. In a region mode, drag a box to simplify details or remove curves whose midpoints fall inside. Use Ctrl+Z or Command+Z to undo an edit.</p>
                 <div class="brush-preview">
                   <canvas id="photo-brush-canvas" role="img" aria-label="Photo background editing canvas" hidden></canvas>
                 </div>
               </details>
+              <div class="tool-actions photo-remove-actions"><button id="remove-photo" type="button" hidden>Remove photo</button></div>
             </section>
-            <section class="panel export" data-setting-group="Export" aria-labelledby="export-heading">
+            <section class="panel export" data-setting-group="Export" aria-labelledby="export-heading" data-full-mode hidden>
               <div class="section-heading">
-                <h2 id="export-heading">Export photo</h2>
+                <h2 id="export-heading">Photo export options</h2>
                 <p id="photo-export-size" class="status" hidden></p>
               </div>
-              <div class="export-controls primary-actions">
-                <button id="copy-all" class="primary" type="button" disabled>Copy outline</button>
-                <button id="photo-svg" type="button" disabled>Download SVG</button>
-                <button id="photo-trace-png" type="button" disabled>Download trace PNG</button>
-                <button id="photo-cutout-png" type="button" disabled>Download cutout PNG</button>
-                <button id="download" type="button" disabled>Download LaTeX</button>
+              <div class="export-controls primary-actions preview-actions">
+                <button id="copy-all" class="primary" type="button" disabled>Copy to Desmos</button>
+                <button data-full-mode id="photo-svg" type="button" aria-label="Download SVG" disabled>SVG</button>
+                <button id="photo-trace-png" type="button" aria-label="Download trace PNG" disabled>PNG</button>
+                <button data-full-mode id="photo-cutout-png" type="button" aria-label="Download cutout PNG" disabled>Cutout PNG</button>
+                <button data-full-mode id="download" type="button" aria-label="Download LaTeX" disabled>LaTeX</button>
               </div>
+              <p class="status export-feedback" id="copy-status" role="status"></p>
+              <p class="status export-feedback" id="photo-png-status" role="status"></p>
+              <details id="photo-desmos-summary" class="desmos-summary">
+                <summary>Desmos export summary</summary>
+                <output id="photo-export-check" class="status"></output>
+              </details>
+              <textarea id="latex" readonly rows="3" aria-label="LaTeX for the selected curve" placeholder="LaTeX for the selected curve"></textarea>
+              <div id="photo-contour-export"></div>
+              <label class="checkbox" data-full-mode><input id="photo-polygon-lines" type="checkbox"> Export straight lines as polygons</label>
               <div id="color-export" hidden>
                 <div class="export-controls">
-                  <label for="export-color">Filter curves</label>
-                  <select id="export-color"><option value="">All colors</option></select>
-                  <button id="copy-color" type="button" disabled>Copy color as one expression</button>
+                  <label for="export-color" data-full-mode>Filter curves</label>
+                  <select id="export-color" data-full-mode><option value="">All colors</option></select>
+                  <button data-full-mode id="copy-color" type="button" disabled>Copy selected color</button>
                   <button id="copy-colors" type="button" disabled>Copy all colors</button>
-                  <code id="color-definition"></code>
+                  <code id="color-definition" data-full-mode></code>
                 </div>
                 <p class="hint">Assign each exported RGB color from its curve’s style menu in Desmos.</p>
               </div>
@@ -185,22 +251,22 @@
                 </div>
                 <p class="hint">For a background, place the exported polygon before the curves, assign <code>c_bg</code>, and set fill opacity to 100%.</p>
               </details>
-              <p class="status" id="copy-status" role="status"></p>
-              <p class="status" id="photo-png-status" role="status"></p>
-              <textarea id="latex" readonly rows="3" aria-label="LaTeX for the selected curve" placeholder="LaTeX for the selected curve"></textarea>
             </section>
           </div>
         </div>
       </div>
       <div id="video-panel" role="tabpanel" aria-labelledby="video-tab" hidden>
-        <p class="video-performance-warning"><strong>Perfect is demanding.</strong> Full-resolution tracing can freeze the browser on slower devices. Use Low or Outlines only for faster tracing.</p>
+        <div id="video-performance-warning" class="video-performance-warning">
+          <p><strong>Perfect is demanding.</strong> Full-resolution tracing can freeze the browser on slower devices. Use Low or Outlines only for faster tracing.</p>
+          <button id="dismiss-video-warning" type="button" aria-label="Dismiss video performance warning" title="Dismiss warning">&times;</button>
+        </div>
         <div class="workspace">
           <section class="panel settings" aria-labelledby="video-settings-heading" tabindex="0">
             <div class="settings-toolbar">
               <h2 id="video-settings-heading">Video settings</h2>
               <div class="settings-quick-links" aria-label="Jump to video controls">
                 <button type="button" data-jump="video-source-field">Source</button>
-                <button type="button" data-jump="video-options">Tracing</button>
+                <button type="button" data-jump="video-tracing">Tracing</button>
                 <button type="button" data-jump="video-cleanup">Cleanup</button>
                 <button type="button" data-jump="video-preview-heading">Preview</button>
                 <button type="button" data-jump="video-export-heading">Export</button>
@@ -208,14 +274,52 @@
               <label class="settings-search"><span>Find a setting</span><input type="search" data-find-setting placeholder="e.g. FPS or audio" autocomplete="off"></label>
               <p data-setting-feedback class="status" role="status"></p>
               <ul data-setting-results class="setting-results" aria-label="Video settings matches" hidden></ul>
+              <details class="settings-guide">
+                <summary><span class="help-icon" aria-hidden="true">?</span> Video settings help</summary>
+                <dl>
+                  <dt>Source video</dt>
+                  <dd>Choose an MP4. A short clip with a steady camera and a plain background is a good first test.</dd>
+                  <dt>Tracing detail</dt>
+                  <dd>Start with Low. Use Outlines only for silhouettes without interior holes, Perfect for full-resolution tracing with no curve cap, or Custom to adjust the tracing controls yourself.</dd>
+                  <dt>Start, end, and FPS</dt>
+                  <dd>For a first run, try 0–2 seconds at 3 FPS. Leave End blank to use the rest of the clip. Try 5–8 FPS for smoother motion on a short clip. Higher FPS makes larger exports.</dd>
+                  <dt>Reduce flicker between frames</dt>
+                  <dd>Turn it on if small changes in lighting make edges shimmer. Leave it off if fine detail starts to blur.</dd>
+                  <dt>Trace in color and maximum colors</dt>
+                  <dd>Start in monochrome for outlines. Color mode defaults to 10 colors. Try 4–6 for a simpler palette. The full trace uses one shared palette across the clip.</dd>
+                  <dt>Brightness threshold and light areas</dt>
+                  <dd>In Custom, start at 145 for dark subjects. Raise it if faint lines are missing or lower it if the background sneaks in. Turn on Trace light areas for bright subjects against dark backgrounds.</dd>
+                  <dt>Simplification and maximum curves per frame</dt>
+                  <dd>In Custom, start at 2 px and 75 curves per frame. Lower simplification toward 1 px for more detail. Use 0 curves for unlimited only when you need a larger export.</dd>
+                  <dt>Crop video</dt>
+                  <dd>In Custom, start at 0 on every edge. Try trimming 5% from an edge with a border or watermark. The same crop applies to every frame.</dd>
+                  <dt>Preview time, before / after, and source overlay</dt>
+                  <dd>Preview a frame with difficult lighting or fine detail before tracing the whole clip. Drag the Before / after divider to spot missing detail, then turn off the overlay to inspect the trace alone.</dd>
+                </dl>
+              </details>
             </div>
-            <div id="video-source-field" class="upload-field" data-setting-group="Source">
+            <details class="sidebar-section" open>
+              <summary>Source</summary>
+              <div id="video-source-field" class="upload-field" data-setting-group="Source">
               <label for="video-file">Source video (MP4)</label>
               <input id="video-file" type="file" accept=".mp4,video/mp4">
-            </div>
+              <div class="tool-actions"><button id="remove-video-source" type="button" disabled>Remove video</button></div>
+              <p id="video-prep-note" class="hint" hidden>Tracing with adjustments from Prep videos.</p>
+              <div data-project-controls class="project-controls">
+                <div class="tool-actions">
+                  <button type="button" data-save-project disabled>Save project</button>
+                  <button type="button" data-open-project>Open project</button>
+                  <button type="button" data-cancel-project hidden>Cancel reopen</button>
+                </div>
+                <input type="file" accept=".json,application/json" hidden>
+                <p class="status" data-project-status role="status"></p>
+              </div>
+              </div>
+            </details>
             <fieldset id="video-options" class="settings video-options" aria-label="Tracing options">
-              <div class="settings setting-group" data-setting-group="Clip and tracing">
-                <h3>Clip and tracing</h3>
+              <details id="video-tracing" class="sidebar-section" data-setting-group="Tracing" open>
+                <summary>Tracing</summary>
+                <div class="settings sidebar-section-content">
                 <label for="video-detail">Tracing detail</label>
                 <select id="video-detail">
                   <option value="outlines">Outlines only</option>
@@ -230,12 +334,16 @@
                 </div>
                 <p class="hint">Leave End blank to use the end of the video.</p>
 
-                <label class="checkbox"><input id="video-stabilize" type="checkbox"> Reduce flicker between frames</label>
+                <label class="checkbox" data-full-mode><input id="video-stabilize" type="checkbox"> Reduce flicker between frames</label>
                 <label class="checkbox"><input id="video-color" type="checkbox"> Trace in color</label>
-                <label id="video-palette-control" hidden>Maximum colors <input id="video-colors" type="number" min="2" max="12" value="6"></label>
-              </div>
-              <section id="video-cleanup" class="settings setting-group" data-setting-group="Cleanup" aria-labelledby="video-cleanup-heading">
-                <h3 id="video-cleanup-heading">Cleanup</h3>
+                <label class="checkbox"><input id="video-fill-regions" type="checkbox" aria-describedby="video-fill-hint"> Fill color regions</label>
+                <p id="video-fill-hint" class="hint">Automatically enables color tracing. If you already traced in monochrome, trace again to use fills.</p>
+                <label id="video-palette-control" data-full-mode hidden>Maximum colors <input id="video-colors" type="number" min="2" max="12" value="10"></label>
+                </div>
+              </details>
+              <details id="video-cleanup" class="sidebar-section" data-setting-group="Cleanup">
+                <summary>Cleanup</summary>
+                <div class="settings sidebar-section-content">
                 <div id="video-background-controls" data-setting-group="Background removal"></div>
                 <details id="video-hyper" class="more-settings" data-setting-group="Hyperadvanced" hidden></details>
                 <details id="video-custom-settings" class="more-settings" data-setting-group="Custom tracing" hidden>
@@ -246,7 +354,7 @@
                     <label for="video-simplification">Simplification <output id="video-simplification-value" for="video-simplification">2 px</output></label>
                     <input id="video-simplification" type="range" min="0.5" max="8" step="0.5" value="2">
                     <label for="video-budget">Maximum curves per frame <span class="hint">(0 = unlimited)</span></label>
-                    <input id="video-budget" type="number" min="0" step="1" value="75">
+                    <input id="video-budget" type="number" min="0" step="1" value="0">
                     <label class="checkbox"><input id="video-invert" type="checkbox"> Trace light areas</label>
                     <fieldset>
                       <legend>Crop video</legend>
@@ -261,63 +369,40 @@
                     </fieldset>
                   </div>
                 </details>
-              </section>
+                </div>
+              </details>
             </fieldset>
-            <details class="settings-guide">
-              <summary>Video settings guide</summary>
-              <dl>
-                <dt>Source video</dt>
-                <dd>Choose an MP4. A short clip with a steady camera and a plain background is a good first test.</dd>
-                <dt>Tracing detail</dt>
-                <dd>Start with Low. Use Outlines only for silhouettes without interior holes, Perfect for full-resolution tracing with no curve cap, or Custom to adjust the tracing controls yourself.</dd>
-                <dt>Start, end, and FPS</dt>
-                <dd>For a first run, try 0–2 seconds at 3 FPS. Leave End blank to use the rest of the clip. Try 5–8 FPS for smoother motion on a short clip. Higher FPS makes larger exports.</dd>
-                <dt>Reduce flicker between frames</dt>
-                <dd>Turn it on if small changes in lighting make edges shimmer. Leave it off if fine detail starts to blur.</dd>
-                <dt>Trace in color and maximum colors</dt>
-                <dd>Start in monochrome for outlines. For color, try 4–6 colors first. The full trace uses one shared palette across the clip.</dd>
-                <dt>Brightness threshold and light areas</dt>
-                <dd>In Custom, start at 145 for dark subjects. Raise it if faint lines are missing or lower it if the background sneaks in. Turn on Trace light areas for bright subjects against dark backgrounds.</dd>
-                <dt>Simplification and maximum curves per frame</dt>
-                <dd>In Custom, start at 2 px and 75 curves per frame. Lower simplification toward 1 px for more detail. Use 0 curves for unlimited only when you need a larger export.</dd>
-                <dt>Crop video</dt>
-                <dd>In Custom, start at 0 on every edge. Try trimming 5% from an edge with a border or watermark. The same crop applies to every frame.</dd>
-                <dt>Preview time, side by side, and source overlay</dt>
-                <dd>Preview a frame with difficult lighting or fine detail before tracing the whole clip. Compare side by side to spot missing detail, then turn off the overlay to inspect the trace alone.</dd>
-              </dl>
-            </details>
           </section>
           <div class="stage" role="region" aria-label="Video preview and export" tabindex="0">
-            <section class="panel preview" data-setting-group="Preview" aria-labelledby="video-preview-heading">
-              <div class="section-heading">
-                <h2 id="video-preview-heading">Preview a frame</h2>
-                <p id="video-sample-status" class="status" role="status"></p>
-              </div>
-              <div class="preview-options">
-                <label class="checkbox"><input id="video-compare" type="checkbox"> Side by side</label>
-                <label class="checkbox"><input id="video-show-source" type="checkbox" checked> Show source overlay</label>
-              </div>
-              <div class="tool-actions">
-                <label for="video-sample-time">Time (seconds)</label>
-                <input id="video-sample-time" type="number" min="0" step="any" value="0" disabled>
-                <button id="preview-sample" type="button" disabled>Preview frame</button>
-              </div>
-              <div id="video-sample-result" hidden>
-                <div class="preview-area">
-                  <canvas id="video-sample-source" role="img" aria-label="Original preview frame" hidden></canvas>
-                  <canvas id="video-sample" role="img" aria-label="Traced preview at the selected timestamp"></canvas>
-                </div>
-              </div>
-            </section>
             <section class="panel export" data-setting-group="Playback and export" aria-labelledby="video-export-heading">
               <div class="section-heading">
                 <h2 id="video-export-heading">Playback and export</h2>
                 <p id="video-export-size" class="status"></p>
               </div>
+              <details id="video-trim-timeline" class="trim-timeline" open hidden data-setting-group="Clip timeline">
+                <summary>Clip timeline <output data-trim-length aria-label="Trimmed clip duration"></output></summary>
+                <div class="trim-content">
+                  <video muted playsinline preload="auto" aria-label="Source frame at the playhead"></video>
+                  <div class="trim-track">
+                    <div class="trim-selection"></div>
+                    <input data-playhead type="range" min="0" max="1" step="0.001" value="0" aria-label="Video playhead">
+                    <input data-start type="range" min="0" max="1" step="0.001" value="0" aria-label="Trim start">
+                    <input data-end type="range" min="0" max="1" step="0.001" value="1" aria-label="Trim end">
+                  </div>
+                  <div class="trim-times">
+                    <output data-start-time></output><output data-playhead-time></output><output data-end-time></output>
+                  </div>
+                  <div class="tool-actions">
+                    <button type="button" data-preview-here>Preview here</button>
+                    <p data-trim-status class="hint" role="status"></p>
+                  </div>
+                </div>
+              </details>
               <div class="video-job-controls">
                 <div class="tool-actions">
                   <button id="trace-video" class="primary" type="button" disabled>Trace video</button>
                   <button id="cancel-video" type="button" hidden>Cancel tracing</button>
+                  <button id="remove-video" type="button" hidden>Remove video</button>
                 </div>
                 <div class="progress-row">
                   <progress id="video-progress" aria-label="Video tracing progress" hidden></progress>
@@ -325,34 +410,79 @@
                 </div>
               </div>
               <p id="video-status" class="status" role="status">Choose an MP4 to get started.</p>
+              <div class="preview-example-slot" data-example-for="video-result" data-file-input="video-file"></div>
               <div id="video-result" hidden>
-                <div class="preview-area">
-                  <canvas id="video-source" role="img" aria-label="Original video frame" hidden></canvas>
-                  <canvas id="video-preview" role="img" aria-label="Traced video frame"></canvas>
+                <div class="preview-toolbar" data-preview-for="video-preview" data-compare-input="video-compare" hidden>
+                  <div class="preview-options">
+                    <label class="checkbox"><input id="video-compare" type="checkbox"> Before / after</label>
+                    <label class="checkbox"><input id="video-show-source" type="checkbox" checked> Source overlay</label>
+                  </div>
+                </div>
+                <div class="preview-viewport" role="region" aria-label="Video canvas" tabindex="0" hidden>
+                  <div class="preview-area media-preview">
+                    <canvas id="video-source" role="img" aria-label="Original video frame" hidden></canvas>
+                    <canvas id="video-preview" role="img" aria-label="Traced video frame"></canvas>
+                  </div>
                 </div>
                 <div class="playback-controls">
                   <button id="play-video" type="button">Play preview</button>
                   <label for="video-frame">Frame <output id="video-position" for="video-frame"></output></label>
-                  <input id="video-frame" type="range" min="1" max="1" value="1">
+                  <div class="video-frame-track">
+                    <input id="video-frame" type="range" min="1" max="1" value="1">
+                    <div id="video-flicker-marks" aria-hidden="true" data-full-mode></div>
+                  </div>
                 </div>
-                <div class="export-controls primary-actions">
-                  <button id="copy-video-animation" class="primary" type="button">Copy animation</button>
-                  <button id="copy-video-frame" type="button">Copy frame</button>
-                  <button id="video-svg" type="button">Download frame SVG</button>
-                  <button id="video-mp4" type="button">Download MP4</button>
+                <details id="video-flicker" class="desmos-summary" data-full-mode>
+                  <summary>Sudden changes</summary>
+                  <p class="hint" data-flicker-status></p>
+                  <label data-flicker-picker hidden>Jump to a flagged frame <select data-flicker-options></select></label>
+                </details>
+                <div class="export-controls primary-actions preview-actions">
+                  <button id="copy-video-animation" class="primary" type="button">Copy to Desmos</button>
+                  <button data-full-mode id="copy-video-frame" type="button">Copy frame</button>
+                  <button data-full-mode id="video-svg" type="button" aria-label="Download frame SVG">Frame SVG</button>
+                  <button id="video-mp4" type="button" aria-label="Download MP4">MP4</button>
                   <label class="checkbox"><input id="video-mp4-audio" type="checkbox" checked> Include source audio</label>
                 </div>
-                <p id="video-mp4-status" class="status" role="status"></p>
-                <details class="export-details">
+                <p id="video-copy-status" class="status export-feedback" role="status"></p>
+                <label class="checkbox" data-full-mode><input id="video-polygon-lines" type="checkbox"> Export straight lines as polygons</label>
+                <details id="video-desmos-summary" class="desmos-summary" data-full-mode>
+                  <summary>Desmos export summary</summary>
+                  <output id="video-export-check" class="status"></output>
+                </details>
+                <p id="video-mp4-status" class="status export-feedback" role="status"></p>
+                <details class="export-details" data-desmos-help>
                   <summary>Using animation in Desmos</summary>
                   <p class="hint">Paste each line into its own expression. Set the <code>F</code> slider to step by 1, with bounds from 1 to the total frame count. For color video, assign each exported color to its matching graph expression.</p>
                 </details>
                 <textarea id="video-latex" aria-label="Video LaTeX" readonly rows="4" hidden></textarea>
               </div>
             </section>
+            <section class="panel preview" data-setting-group="Preview" aria-labelledby="video-preview-heading" data-video-sample>
+              <div class="section-heading">
+                <h2 id="video-preview-heading" tabindex="-1">Preview a frame</h2>
+                <p id="video-sample-status" class="status" role="status"></p>
+              </div>
+              <div class="tool-actions" data-full-mode>
+                <label for="video-sample-time">Time (seconds)</label>
+                <input id="video-sample-time" type="number" min="0" step="any" value="0" disabled>
+                <button id="preview-sample" type="button" disabled>Preview frame</button>
+              </div>
+              <div id="video-sample-result" hidden>
+                <div class="preview-toolbar" data-preview-for="video-sample" data-compare-input="video-compare" data-overlay-input="video-show-source" hidden></div>
+                <div class="preview-viewport" role="region" aria-label="Sample frame canvas" tabindex="0" hidden>
+                  <div class="preview-area media-preview">
+                    <canvas id="video-sample-source" role="img" aria-label="Original preview frame" hidden></canvas>
+                    <canvas id="video-sample" role="img" aria-label="Traced preview at the selected timestamp"></canvas>
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
       </div>
+      <div id="prep-photo-panel" role="tabpanel" aria-labelledby="prep-photo-tab" hidden></div>
+      <div id="prep-video-panel" role="tabpanel" aria-labelledby="prep-video-tab" hidden></div>
     </main>
   </body>
 </html>
