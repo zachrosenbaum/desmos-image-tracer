@@ -51,10 +51,18 @@ const viewHeadings = {
     title: "Prep videos",
     subtitle: "Tune a sample frame, then apply the adjustments to the clip.",
   },
+  "explanations-tab": {
+    title: "How tracing works",
+    subtitle: "The math behind image tracing, curves, and Desmos animation.",
+  },
 };
 
 function selectViewTab(selectedTab) {
   const { title, subtitle } = viewHeadings[selectedTab.id];
+  if (selectedTab.id === "explanations-tab") {
+    const panel = document.getElementById("explanations-panel");
+    if (!panel.firstElementChild) initExplanations(panel);
+  }
   viewTitle.textContent = document.title = title;
   viewSubtitle.textContent = subtitle;
   for (const tab of viewTabs) {

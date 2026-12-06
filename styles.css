@@ -849,6 +849,131 @@ body:not(.simple-mode) .preview-workbench:has(.trace-diagnostics[open] [data-axe
 #video-flicker-marks span { position: absolute; inset-block: 0; width: 2px; background: #c66522; }
 :root[data-theme="dark"] #video-flicker-marks span { background: #ffb26b; }
 
+/* Math explanations */
+#explanations-panel {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.explanations {
+  width: 100%;
+  max-width: 58rem;
+  margin-inline: auto;
+}
+.explanations-intro {
+  max-width: 64ch;
+  margin-bottom: .85rem;
+  color: var(--muted);
+}
+.explanations details {
+  margin-block: .45rem;
+  overflow: clip;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+}
+.explanations summary {
+  padding: .75rem .9rem;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.explanations summary::marker { color: var(--accent); }
+.explanations details[open] > summary {
+  margin-bottom: .75rem;
+  background: var(--soft);
+}
+.explanations details > :not(summary) {
+  margin-inline: .9rem;
+  margin-bottom: .8rem;
+}
+.explanations details > p { max-width: 76ch; }
+.explanations h3 { margin-top: 1rem; font-size: .98rem; }
+.math-equation {
+  padding: .65rem .75rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border-inline-start: 2px solid var(--accent);
+  border-radius: .25rem;
+  background: var(--soft);
+}
+.lesson-demo {
+  display: grid;
+  gap: .45rem;
+  max-width: 42rem;
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+}
+.lesson-demo canvas {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  background: var(--grid-bg);
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.bezier-demo label { display: flex; gap: .25rem; font-weight: 650; }
+.lesson-demo output { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.explanations math { font-size: 1.05em; }
+.math-equation math { margin-block: .35rem; }
+.bezier-board { position: relative; }
+.bezier-demo button.bezier-handle {
+  position: absolute;
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  min-height: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.bezier-handle:active { cursor: grabbing; }
+.bezier-handle:focus-visible { z-index: 1; }
+.lesson-demo-footer { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .45rem; }
+
+/* Interactive lesson examples */
+.math-demo h3 { margin: 0; }
+.lesson-demo canvas { border-radius: .35rem; }
+.math-demo-board { position: relative; }
+.math-demo-board .math-demo-point {
+  position: absolute;
+  width: .9rem;
+  height: .9rem;
+  min-height: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  cursor: grab;
+  touch-action: none;
+}
+.math-demo-board .math-demo-point:focus-visible { z-index: 1; }
+.math-demo-board .math-demo-point:active { cursor: grabbing; }
+.math-demo-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .5rem .8rem;
+}
+.math-demo-controls label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .18rem .4rem;
+  font-size: .85rem;
+  font-weight: 650;
+}
+.math-demo-controls input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 0; }
+.math-demo-controls output { font-variant-numeric: tabular-nums; }
+
 /* Source-video trim timeline */
 .trim-timeline { margin-top: .65rem; }
 .trim-timeline summary output {

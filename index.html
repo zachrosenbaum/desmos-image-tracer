@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Image to Bézier</title>
-    <link rel="stylesheet" href="./styles.css?v=export-defaults-1">
+    <link rel="stylesheet" href="./styles.css?v=lesson-demo-design-1">
     <script src="./vendor/earcut-3.0.2.min.js" defer></script>
     <script src="./js/tracing.js?v=trace-tools-1" defer></script>
     <script src="./js/exports.js?v=automatic-math-1" defer></script>
@@ -19,7 +19,9 @@
     <script src="./js/video.js?v=preset-budgets-1" defer></script>
     <script src="./js/diagnostics.js?v=photo-layout-1" defer></script>
     <script src="./js/preview.js?v=polish-3" defer></script>
-    <script src="./app.js?v=cleanup-1" defer></script>
+    <script src="./js/math-demos.js?v=lesson-demo-design-1" defer></script>
+    <script src="./js/explanations.js?v=lesson-demo-design-1" defer></script>
+    <script src="./app.js?v=explanations-1" defer></script>
   </head>
   <body>
     <main id="app">
@@ -37,7 +39,7 @@
           <a class="header-link" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open Desmos ↗</a>
         </div>
       </header>
-      <div class="view-tabs" role="tablist" aria-label="Image and video tools">
+      <div class="view-tabs" role="tablist" aria-label="Tracing tools and explanations">
         <div class="tab-group" role="presentation">
           <button id="photo-tab" type="button" role="tab" aria-selected="true" aria-controls="photo-panel"><span class="tab-icon photo-icon" aria-hidden="true"></span>Photos</button>
           <button id="video-tab" type="button" role="tab" aria-selected="false" aria-controls="video-panel" tabindex="-1"><span class="tab-icon video-icon" aria-hidden="true"></span>Video</button>
@@ -45,6 +47,9 @@
         <div class="tab-group prep-tabs" role="presentation">
           <button data-prep-tab id="prep-photo-tab" type="button" role="tab" aria-selected="false" aria-controls="prep-photo-panel" tabindex="-1">Prep photos</button>
           <button data-prep-tab id="prep-video-tab" type="button" role="tab" aria-selected="false" aria-controls="prep-video-panel" tabindex="-1">Prep videos</button>
+        </div>
+        <div class="tab-group" role="presentation">
+          <button id="explanations-tab" type="button" role="tab" aria-selected="false" aria-controls="explanations-panel" tabindex="-1">Explanations</button>
         </div>
       </div>
       <div id="photo-panel" role="tabpanel" aria-labelledby="photo-tab">
@@ -483,6 +488,7 @@
       </div>
       <div id="prep-photo-panel" role="tabpanel" aria-labelledby="prep-photo-tab" hidden></div>
       <div id="prep-video-panel" role="tabpanel" aria-labelledby="prep-video-tab" hidden></div>
+      <div id="explanations-panel" role="tabpanel" aria-labelledby="explanations-tab" tabindex="0" hidden></div>
     </main>
   </body>
 </html>

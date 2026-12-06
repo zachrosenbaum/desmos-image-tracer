@@ -9,6 +9,8 @@ Turn photos and MP4 videos into Bézier curves for Desmos. The app processes med
 3. For photos, adjust the trace in the sidebar. For videos, set the trim range on the **Clip timeline**, choose a preset, and click **Trace video**. Use **Preview here** to test one frame.
 4. Choose **Copy to Desmos** under **Photo export options** or below video playback. Turn off **Simple mode** to see the full photo export panel.
 
+Open **Explanations** for the tracing math and an interactive Bézier example.
+
 ## Desmos and downloads
 
 Paste the exported lines as separate expressions. For video, set the `F` slider from **1** to the frame count with a step of **1**. For color traces, assign the exported RGB definitions to their matching graphs. If you export filled regions, enable **Fill** and disable **Lines** on the fill polygons.
