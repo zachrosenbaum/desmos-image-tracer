@@ -10,8 +10,8 @@ function initVideoPage() {
   const { waitForVideo, exportTracedMp4, verifyExportedMp4 } = traceMp4;
 
   const videoPresets = {
-    outlines: { fps: 3, resolution: 240, threshold: 120, tolerance: 3, budget: 35, outerOnly: true },
-    low: { fps: 3, resolution: 320, threshold: 120, tolerance: 2.5, budget: 50 },
+    outlines: { fps: 3, resolution: 240, threshold: 120, tolerance: 3, budget: 200, outerOnly: true },
+    low: { fps: 5, resolution: 320, threshold: 120, tolerance: 2.5, budget: 400 },
     perfect: { fps: 5, resolution: Infinity, threshold: 160, tolerance: 4.5, budget: 0, minimumArea: 1 },
   };
 

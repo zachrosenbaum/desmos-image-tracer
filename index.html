@@ -16,7 +16,7 @@
     <script src="./js/source.js?v=polish-3" defer></script>
     <script src="./js/photos.js?v=polish-1" defer></script>
     <script src="./js/video-timeline.js?v=polish-1" defer></script>
-    <script src="./js/video.js?v=polish-2" defer></script>
+    <script src="./js/video.js?v=preset-budgets-1" defer></script>
     <script src="./js/diagnostics.js?v=photo-layout-1" defer></script>
     <script src="./js/preview.js?v=polish-3" defer></script>
     <script src="./app.js?v=cleanup-1" defer></script>
@@ -290,7 +290,7 @@
                   <dt>Brightness threshold and light areas</dt>
                   <dd>In Custom, start at 145 for dark subjects. Raise it if faint lines are missing or lower it if the background sneaks in. Turn on Trace light areas for bright subjects against dark backgrounds.</dd>
                   <dt>Simplification and maximum curves per frame</dt>
-                  <dd>In Custom, start at 2 px and 75 curves per frame. Lower simplification toward 1 px for more detail. Use 0 curves for unlimited only when you need a larger export.</dd>
+                  <dd>In Custom, simplification starts at 2 px and the curve limit defaults to 0 (unlimited). Lower simplification toward 1 px for more detail, or set a curve limit for a smaller export.</dd>
                   <dt>Crop video</dt>
                   <dd>In Custom, start at 0 on every edge. Try trimming 5% from an edge with a border or watermark. The same crop applies to every frame.</dd>
                   <dt>Preview time, before / after, and source overlay</dt>
@@ -330,7 +330,7 @@
                 <div class="video-timing">
                   <label>Start (seconds) <input id="video-start" type="number" min="0" step="any" value="0"></label>
                   <label>End (seconds) <input id="video-end" type="number" min="0" step="any" placeholder="End of video"></label>
-                  <label>FPS <input id="video-fps" type="number" min="0.5" max="30" step="any" value="3"></label>
+                  <label>FPS <input id="video-fps" type="number" min="0.5" max="30" step="any" value="5"></label>
                 </div>
                 <p class="hint">Leave End blank to use the end of the video.</p>
 
