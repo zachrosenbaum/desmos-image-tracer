@@ -1,4 +1,4 @@
-# nmage to Bézier
+# Image to Bézier
 
 Turn photos and MP4 clips into parametric Bézier curves for the Desmos Graphing Calculator. The app also exports traced outlines as SVG or PNG and renders traced clips as MP4. Media files are processed in your browser.
 
@@ -7,7 +7,7 @@ Turn photos and MP4 clips into parametric Bézier curves for the Desmos Graphing
 1. Open `index.html` in a modern browser. The app requires no installation or build step.
 2. Pick **Photos** or **Video**, then choose a source file or drag one onto the drop zone.
 3. Adjust the trace using the preview. Use **Find a setting** to jump to controls, or open the settings guide in either tab for suggested starting values.
-4. Open Photo export options for photo copies and downloads. Video export controls appear below playback. Photo export options are available in full mode.
+4. Open **Photo export options** to copy equations or download a file. Video export controls appear below playback. Photo export options are available in full mode.
 
 **Simple mode** in the header keeps the core tracing and export controls visible. Turn it off to return to the prep tabs, project controls, and advanced editing. Your current settings and edits carry over when you switch views.
 
@@ -33,10 +33,10 @@ Upload an MP4 and drag the start and end handles on the **Clip timeline**. Scrub
 | --- | --- |
 | **Outlines only** | Simple silhouettes where interior holes can be omitted. |
 | **Low** | A first pass with fewer curves and a smaller Desmos export. |
-| **Perfect** | Native-resolution tracing with no curve cap. nt takes more time and memory. |
+| **Perfect** | Native-resolution tracing with no curve cap. It takes more time and memory. |
 | **Custom** | Adjust brightness, simplification, curve budget, crop, and Hyperadvanced settings. |
 
-**Reduce flicker** smooths small changes between frames. Color tracing uses a shared palette for the clip. While a clip is tracing, **Cancel tracing** keeps any completed frames for preview and export.
+**Reduce flicker between frames** smooths small changes between frames. Color tracing uses a shared palette for the clip. While a clip is tracing, **Cancel tracing** keeps any completed frames for preview and export.
 
 ## Save your work
 
@@ -56,7 +56,7 @@ In Photos, open **Manual background tool** and choose **Simplify region** or **R
 | **PNG** | A transparent photo cutout or standalone outline at the original crop size. |
 | **MP4** | The traced clip, with an option to include the original audio for the selected time range. |
 
-Photo and video traces automatically refine contour edges, allocate curves by fitting error, and reuse boundaries between neighboring colors. In Photos, enable **Trace in color** to reveal **Fill color regions**. In Video, **Fill color regions** is under **Clip and tracing** and enables color tracing. Desmos exports merge adjacent fill polygons where possible and preserve holes. In Desmos, enable **Fill** and disable **Lines** on the fill polygons to hide interior edges. Centerline traces remain open paths.
+Photo and video traces automatically refine contour edges, allocate curves by fitting error, and reuse boundaries between neighboring colors. In Photos, enable **Trace in color** to reveal **Fill color regions**. In Video, **Fill color regions** is under **Tracing** and enables color tracing. Desmos exports merge adjacent fill polygons where possible and preserve holes. In Desmos, enable **Fill** and disable **Lines** on the fill polygons to hide interior edges. Centerline traces remain open paths.
 
 Open **Inspect trace** to select and copy a contour, highlight sampled fitting errors, or enable graph paper with Desmos coordinates. **Desmos export summary** reports the expression count and largest list. For video it also reports the frame with the most curves.
 
@@ -66,7 +66,7 @@ Open **Inspect trace** to select and copy a contour, highlight sampled fitting e
 
 Open **Desmos export summary** to see the expression count, list count, largest list, and estimated LaTeX size before copying. The exporter splits large drawings and animations into multiple expressions so every Desmos list stays within 10,000 elements. Paste each exported line into its own expression in Desmos. For video, set the `F` slider from **1** to the exported frame count, with a step of **1**, then press play. Short clips, lower FPS, and a smaller curve budget help keep the graph responsive.
 
-MP4 export requires a browser with H.264 encoding support. nt uses the cropped source dimensions where possible, up to a 1920 × 1080 frame for landscape video or 1080 × 1920 for portrait video.
+MP4 export requires a browser with H.264 encoding support. It uses the cropped source dimensions where possible, up to a 1920 × 1080 frame for landscape video or 1080 × 1920 for portrait video.
 
 ## Run locally or publish
 
@@ -76,7 +76,7 @@ Keep these files together when opening the app locally or uploading it to a stat
 | --- | --- |
 | `index.html` | Photos and Video tabs, controls, previews, and export panels. |
 | `app.js` | App startup and tab switching. |
-| `js/tracing.js` | nmage cleanup, contour tracing, and Bézier fitting. |
+| `js/tracing.js` | Image cleanup, contour tracing, and Bézier fitting. |
 | `js/settings.js` | Shared settings, background controls, and the setting finder. |
 | `js/photos.js` | Photo upload, cropping, manual editing, and the photo workflow. |
 | `js/video.js` | Video frame sampling, tracing progress, and playback. |
@@ -91,6 +91,6 @@ Keep these files together when opening the app locally or uploading it to a stat
 | `js/source.js` | File drop zones and source thumbnails. |
 | `math-pattern.png`, `math-pattern-dark.png` | Decorative background tiles for the light and dark themes. |
 | `styles.css` | Responsive layout and independently scrolling panels on wide screens. |
-| `vendor/` | The MP4 encoder and polygon triangulation bundles with their licenses. nnclude this folder when publishing. |
+| `vendor/` | The MP4 encoder and polygon triangulation bundles with their licenses. Include this folder when publishing. |
 
-MP4 export uses [Mediabunny 1.66.5](https://www.npmjs.com/package/mediabunny/v/1.66.5) under MPL-2.0. See the [bundled license](vendor/mediabunny-LnCENSE.txt). Filled polygons use Earcut 3.0.2 under the [nSC license](vendor/earcut-LnCENSE.txt).
+MP4 export uses [Mediabunny 1.66.5](https://www.npmjs.com/package/mediabunny/v/1.66.5) under MPL-2.0. See the [bundled license](vendor/mediabunny-LICENSE.txt). Filled polygons use Earcut 3.0.2 under the [ISC license](vendor/earcut-LICENSE.txt).
